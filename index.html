@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Membedakan Huruf</title>
+    <!-- Menggunakan font Lexend yang terbukti baik untuk anak dengan tantangan membaca -->
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS (via CDN untuk memastikan dapat berjalan langsung) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+            /* Warna latar belakang krem/biru lembut yang menenangkan untuk sensorik anak autisme */
+            background-color: #F4F7F6;
+            color: #2D3748;
+            user-select: none;
+            /* Mencegah teks terblokir secara tidak sengaja saat anak menyentuh layar */
+            touch-action: manipulation;
+            /* Optimasi sentuhan pada tablet/HP */
+        }
+
+        /* Animasi Lembut untuk tombol */
+        .card-btn {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        /* Animasi mengambang untuk karakter/ikon */
+        @keyframes gentle-bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .animate-gentle {
+            animation: gentle-bounce 3s ease-in-out infinite;
+        }
+
+        /* Animasi getar halus untuk jawaban salah (tidak mengagetkan) */
+        @keyframes soft-shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-4px);
+            }
+
+            75% {
+                transform: translateX(4px);
+            }
+        }
+
+        .shake-wrong {
+            animation: soft-shake 0.4s ease-in-out;
+            opacity: 0.6;
+            /* Membuat pilihan yang salah memudar agar anak fokus ke pilihan lain */
+            pointer-events: none;
+            /* Nonaktifkan klik setelah salah */
+        }
+
+        /* Animasi pop untuk jawaban benar */
+        @keyframes pop-correct {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+                background-color: #C6F6D5;
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .pop-correct {
+            animation: pop-correct 0.6s ease-out forwards;
+            border-color: #48BB78 !important;
+            color: #22543D;
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="min-h-[100dvh] flex items-center justify-center p-4 sm:p-6 md:p-8">
+
+    <!-- Container Utama: Responsif dari layar HP kecil hingga Laptop lebar -->
+    <main
+        class="w-full sm:w-[95%] max-w-sm sm:max-w-lg md:max-w-2xl lg:max-w-4xl bg-white rounded-[2rem] md:rounded-[3rem] shadow-xl overflow-hidden relative border-4 border-blue-100 flex flex-col min-h-[70vh] md:min-h-[80vh]">
+
+        <!-- ================= SCREEN 1: BERANDA ================= -->
+        <section id="home-screen"
+            class="screen active flex-1 flex-col items-center justify-center p-6 md:p-12 text-center">
+            <div class="text-6xl md:text-8xl lg:text-9xl mb-4 md:mb-8 animate-gentle">🦉</div>
+            <h1 class="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold text-blue-800 mb-4 leading-tight">
+                Belajar Membedakan Huruf
+            </h1>
+            <p class="text-gray-600 mb-8 text-base md:text-xl lg:text-2xl px-4">Ayo temukan huruf yang tepat!</p>
+
+            <div class="flex flex-col gap-4 w-full px-4 sm:px-8 md:px-16 lg:px-24">
+                <!-- Tombol Suara Cara Bermain -->
+                <button onclick="playWelcomeVoice()"
+                    class="card-btn bg-blue-100 hover:bg-blue-200 text-blue-700 text-lg md:text-2xl font-semibold py-3 md:py-4 px-6 md:px-10 rounded-full flex items-center justify-center gap-3 w-full transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="md:w-8 md:h-8">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </svg>
+                    <span>Dengarkan Cara Bermain</span>
+                </button>
+
+                <!-- Tombol Mulai -->
+                <button onclick="startGame()"
+                    class="card-btn bg-blue-500 hover:bg-blue-600 text-white text-xl md:text-3xl font-bold py-4 md:py-6 px-6 md:px-10 rounded-full flex items-center gap-3 justify-center w-full">
+                    <span>Mulai Belajar</span>
+                    <span class="text-2xl md:text-4xl">▶</span>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= SCREEN 2: AREA BERMAIN ================= -->
+        <section id="game-screen" class="screen flex-1 flex-col p-4 sm:p-6 md:p-10">
+            <!-- Header Status -->
+            <div class="flex justify-between items-center mb-4 md:mb-8">
+                <button onclick="goHome()"
+                    class="text-gray-400 hover:text-gray-600 p-2 md:p-3 rounded-full hover:bg-gray-100 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="md:w-8 md:h-8">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                </button>
+
+                <!-- Progress Stars -->
+                <div id="progress-bar" class="flex gap-1 md:gap-2 text-xl md:text-4xl">
+                    <!-- Stars will be injected here -->
+                </div>
+
+                <button onclick="speakInstruction()"
+                    class="bg-blue-100 text-blue-600 p-3 md:p-4 rounded-full hover:bg-blue-200 transition-colors"
+                    title="Dengarkan Suara">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="md:w-8 md:h-8">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Area Pertanyaan -->
+            <div class="text-center mb-6 md:mb-10 lg:mb-12">
+                <h2 class="text-lg sm:text-2xl md:text-3xl text-gray-600 font-medium mb-2 md:mb-4">Temukan huruf:</h2>
+                <div class="inline-block bg-yellow-100 text-yellow-800 text-7xl sm:text-8xl md:text-9xl font-bold px-10 md:px-16 py-4 md:py-8 rounded-[2rem] md:rounded-[3rem] border-4 border-yellow-300 shadow-sm"
+                    id="target-letter">
+                    b
+                </div>
+            </div>
+
+            <!-- Grid Pilihan Jawaban (Berubah proporsional di semua layar) -->
+            <div id="options-grid"
+                class="grid grid-cols-2 gap-4 md:gap-8 mt-auto w-full max-w-lg md:max-w-2xl mx-auto pb-4 md:pb-8">
+                <!-- Buttons will be injected here -->
+            </div>
+        </section>
+
+
+        <!-- ================= SCREEN 3: BERHASIL (REWARD) ================= -->
+        <section id="reward-screen" class="screen flex-1 flex-col items-center justify-center p-8 md:p-12 text-center">
+            <div class="text-7xl md:text-9xl mb-6 animate-gentle">🌟</div>
+            <h2 class="text-3xl md:text-5xl font-bold text-green-600 mb-4">Hebat Sekali!</h2>
+            <p class="text-lg md:text-2xl text-gray-600 mb-8 px-4">Kamu berhasil menyelesaikan semua permainan.</p>
+
+            <button onclick="startGame()"
+                class="card-btn bg-green-500 hover:bg-green-600 text-white text-xl md:text-3xl font-bold py-4 md:py-6 px-10 md:px-16 rounded-full w-full sm:w-auto">
+                Main Lagi
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Script Logika Permainan -->
+    <script>
+        /* === DATA PERMAINAN === */
+        // Pasangan huruf yang sering tertukar (Dyslexia/Visual Discrimination issues)
+        const letterPairs = [
+            { target: 'b', distractor: 'd' },
+            { target: 'd', distractor: 'b' },
+            { target: 'p', distractor: 'q' },
+            { target: 'q', distractor: 'p' },
+            { target: 'm', distractor: 'w' },
+            { target: 'n', distractor: 'u' },
+            { target: 'E', distractor: 'F' }
+        ];
+
+        /* === STATE (Status Permainan) === */
+        let currentRound = 0;
+        const totalRounds = 5;
+        let currentTarget = '';
+        let isProcessing = false; // Mencegah klik ganda saat animasi berjalan
+
+        /* === SISTEM AUDIO SEDERHANA (Web Audio API) === */
+        // Menggunakan nada buatan sendiri agar tidak perlu download file eksternal 
+        // dan suaranya lebih lembut, cocok untuk anak autisme (menghindari suara keras/mengagetkan).
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(frequency, type, duration, vol) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+            // Envelope lembut untuk mencegah suara "klik" tajam
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.05);
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + duration);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        function playCorrectSound() {
+            // Nada bel lembut yang meninggi (Bahagia)
+            playTone(440, 'sine', 0.2, 0.1); // A4
+            setTimeout(() => playTone(554.37, 'sine', 0.3, 0.1), 100); // C#5
+        }
+
+        function playWrongSound() {
+            // Nada rendah lembut (Tidak mengancam/menakutkan)
+            playTone(200, 'sine', 0.3, 0.1);
+        }
+
+        /* === SISTEM SUARA (TEXT-TO-SPEECH) === */
+        let indonesianVoice = null;
+
+        // Memuat suara yang tersedia di sistem pengguna
+        function loadVoices() {
+            const voices = window.speechSynthesis.getVoices();
+            // Mencari suara Bahasa Indonesia
+            indonesianVoice = voices.find(v => v.lang === 'id-ID' || v.lang === 'id') || voices[0];
+        }
+
+        // Listener saat daftar suara sudah siap di browser
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        // Fungsi untuk membacakan cara bermain di layar awal
+        function playWelcomeVoice() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Hentikan suara lain
+
+                const text = "Halo! Mari belajar membedakan huruf. Perhatikan huruf di bagian atas, lalu pilih huruf yang sama di kotak bagian bawah. Tekan tombol Mulai Belajar berwarna biru, untuk memulai permainan.";
+                const utterance = new SpeechSynthesisUtterance(text);
+
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.85; // Diperlambat agar mudah dipahami anak
+                utterance.pitch = 1.3; // Pitch ditinggikan sedikit agar terdengar ramah/suara perempuan
+
+                if (indonesianVoice) {
+                    utterance.voice = indonesianVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakInstruction() {
+            // Text to speech bawaan browser
+            if ('speechSynthesis' in window) {
+                // Hentikan suara yang sedang berjalan
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(`Temukan huruf ${currentTarget}`);
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.8; // Diperlambat sedikit agar lebih jelas
+                utterance.pitch = 1.3; // Suara ramah
+
+                if (indonesianVoice) {
+                    utterance.voice = indonesianVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        /* === LOGIKA UI === */
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goHome() {
+            window.speechSynthesis.cancel();
+            switchScreen('home-screen');
+        }
+
+        function startGame() {
+            window.speechSynthesis.cancel(); // Menghentikan suara seketika saat tombol mulai diklik
+            currentRound = 0;
+            updateProgress();
+            switchScreen('game-screen');
+            loadNextRound();
+        }
+
+        function updateProgress() {
+            const progressContainer = document.getElementById('progress-bar');
+            progressContainer.innerHTML = '';
+            for (let i = 0; i < totalRounds; i++) {
+                if (i < currentRound) {
+                    progressContainer.innerHTML += '<span class="text-yellow-400 drop-shadow-sm">⭐</span>';
+                } else {
+                    progressContainer.innerHTML += '<span class="text-gray-200">⭐</span>';
+                }
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function loadNextRound() {
+            if (currentRound >= totalRounds) {
+                playCorrectSound(); // Suara kemenangan
+                setTimeout(() => playCorrectSound(), 200);
+                switchScreen('reward-screen');
+                return;
+            }
+
+            isProcessing = false;
+
+            // Pilih pasangan huruf acak
+            const pairIndex = Math.floor(Math.random() * letterPairs.length);
+            const pair = letterPairs[pairIndex];
+            currentTarget = pair.target;
+
+            // Update UI
+            document.getElementById('target-letter').innerText = currentTarget;
+
+            // Buat opsi jawaban (1 benar, 3 pengecoh)
+            let options = [currentTarget, pair.distractor, pair.distractor, pair.distractor];
+            options = shuffleArray(options);
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            options.forEach((letter, index) => {
+                const btn = document.createElement('button');
+                // Desain tombol besar responsif berbentuk kotak (aspect-square)
+                btn.className = `card-btn bg-white border-4 border-gray-200 text-gray-700 text-6xl md:text-8xl font-bold rounded-2xl md:rounded-[2rem] flex items-center justify-center aspect-square w-full`;
+                btn.innerText = letter;
+                btn.onclick = () => handleAnswer(btn, letter === currentTarget);
+                grid.appendChild(btn);
+            });
+
+            // Bacakan instruksi secara otomatis setiap ronde baru muncul
+            setTimeout(speakInstruction, 500);
+        }
+
+        function handleAnswer(buttonElement, isCorrect) {
+            if (isProcessing) return; // Cegah klik lain saat animasi
+
+            if (isCorrect) {
+                isProcessing = true;
+                playCorrectSound();
+                buttonElement.classList.add('pop-correct');
+
+                // Jeda sebentar sebelum lanjut agar anak bisa melihat apresiasi (jawaban benar)
+                setTimeout(() => {
+                    currentRound++;
+                    updateProgress();
+                    loadNextRound();
+                }, 1200);
+            } else {
+                playWrongSound();
+                buttonElement.classList.add('shake-wrong');
+                buttonElement.classList.replace('border-gray-200', 'border-gray-100');
+                buttonElement.classList.replace('text-gray-700', 'text-gray-300');
+                // Tidak menghentikan permainan, biarkan anak mencoba tombol lain yang tersisa (Errorless learning approach)
+            }
+        }
+
+        // Inisialisasi awal
+        window.onload = () => {
+            // Memastikan audio context siap pada interaksi pertama pengguna (kebijakan browser)
+            document.body.addEventListener('click', () => {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }, { once: true });
+        };
+    </script>
+</body>
+
+</html>
